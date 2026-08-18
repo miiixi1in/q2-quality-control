@@ -44,13 +44,27 @@ plugin = Plugin(
 )
 
 _DECON_METHOD_OPT = {'frequency', 'prevalence', 'combined'}
-seq_inputs = {'query_sequences': FeatureData[Sequence],
-              'reference_sequences': FeatureData[Sequence]}
+seq_inputs = {
+    'query_sequences': FeatureData[Sequence],
+    'reference_sequences': FeatureData[Sequence]
+}
+
+evaluate_seq_inputs = {
+    **seq_inputs,
+    'reference_taxa': FeatureData[Taxonomy]
+}
 
 seq_inputs_descriptions = {
     'query_sequences': 'Sequences to test for exclusion',
-    'reference_sequences': ('Reference sequences to align against feature '
-                            'sequences')}
+    'reference_sequences': ('Reference sequences to align against feature'
+                            'sequences')
+}
+
+evaluate_seq_inputs_descriptions = {
+    **seq_inputs_descriptions,
+    'reference_taxa': ('Option input for reference sequnces to see what the'
+                       'taxonomy of best match is')
+}
 
 taxa_inputs = {'depth': Int,
                'palette': Str % Choices([
@@ -213,9 +227,9 @@ plugin.visualizers.register_function(
 
 plugin.visualizers.register_function(
     function=evaluate_seqs,
-    inputs=seq_inputs,
+    inputs=evaluate_seq_inputs,
     parameters={'show_alignments': Bool},
-    input_descriptions=seq_inputs_descriptions,
+    input_descriptions=evaluate_seq_inputs_descriptions,
     parameter_descriptions={
         'show_alignments': 'Option to plot pairwise alignments of query '
                            'sequences and their top hits.'},

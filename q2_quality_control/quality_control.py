@@ -88,10 +88,12 @@ def evaluate_composition(
 
 def evaluate_seqs(output_dir: str, query_sequences: DNAFASTAFormat,
                   reference_sequences: DNAFASTAFormat,
-                  show_alignments: bool = False) -> None:
+                  show_alignments: bool = False,
+                  reference_taxa: pd.DataFrame = None) -> None:
 
     results, alignments, mismatch_histogram = _evaluate_seqs(
-        query_sequences, reference_sequences, show_alignments)
+        query_sequences, reference_sequences, show_alignments,
+        reference_taxa=reference_taxa)
 
     _visualize(output_dir, 'Sequence evaluation results',
                'evaluate_seqs', results=results,

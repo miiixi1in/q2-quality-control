@@ -13,13 +13,17 @@ from ._utilities import _plot_histogram
 from ._blast import _blast, _perc_coverage, _run_command
 
 
-def _evaluate_seqs(query_sequences, reference_sequences, show_alignments):
+def _evaluate_seqs(
+        query_sequences, reference_sequences, show_alignments,
+        reference_taxa=None
+        ):
     cmd = _blast(query_sequences, reference_sequences, None, 0)
     # modify command to output seq alignment information
     cmd[6] = '6 qseqid sseqid pident length mismatch gapopen qstart qend ' \
              'sstart send evalue bitscore qlen qseq sseq'
     # generate report of blast alignment results
     results, alignments = _generate_alignments(cmd, show_alignments)
+    results = _add_reference_taxonomy(results, reference_taxa)
 
     # plot histogram of mismatches between obs seqs and top hit in exp seqs
     g = _plot_histogram(pd.to_numeric(results['Mismatches']))
@@ -63,3 +67,19 @@ def _generate_alignment_results(blast_results, show_alignments):
     results = results.drop(['qseq', 'sseq'], axis=1)
 
     return results, alignments
+
+
+def _add_reference_taxonomy(results, reference_taxa):
+    if reference_taxa is None:
+        return results
+
+    if isinstance(reference_taxa, pd.DataFrame):
+        if 'Taxon' in reference_taxa.columns:
+            taxonomy = reference_taxa['Taxon'].to_dict()
+    elif isinstance(reference_taxa, pd.Series):
+        taxonomy = reference_taxa.to_dict()
+    else:
+        taxonomy = reference_taxa
+
+    results['reference taxonomy'] = results['Subject id'].map(taxonomy)
+    return results
